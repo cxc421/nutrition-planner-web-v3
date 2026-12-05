@@ -1305,7 +1305,7 @@
       const tbody = document.getElementById('batch-tbody');
       tbody.innerHTML = '';
 
-      for (let i = 0; i <= diffDays; i++) {
+      for (let i = diffDays; i >= 0; i--) {
         const dStr = toDateStr(addDays(start, i));
         const rec = state.records[dStr] || {};
         const tr = document.createElement('tr');
