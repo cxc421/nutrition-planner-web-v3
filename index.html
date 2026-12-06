@@ -99,7 +99,7 @@
         <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span>目前已自動載入近 28 天範例資料，方便您立即體驗圖表與週對比功能。</span>
+        <span>目前已自動載入近 28 天範例體態與計畫資料，方便您立即體驗圖表與週對比功能。</span>
       </div>
       <div class="flex items-center gap-2">
         <button id="btn-banner-clear" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">清空範例資料</button>
@@ -137,7 +137,7 @@
           <!-- Weight Comparison -->
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
             <div class="flex items-center justify-between text-xs font-medium text-slate-500 mb-1">
-              <span>近 7 日平均體重（計算基準）</span>
+              <span>近 7 日平均體重</span>
               <span id="comp-weight-count" class="tabular-nums bg-white px-2 py-0.5 rounded-md border border-slate-200 text-slate-600"></span>
             </div>
             <div class="flex items-baseline justify-between gap-2 mt-1">
@@ -160,51 +160,91 @@
             <div id="comp-bf-prev" class="text-xs text-slate-500 mt-1.5 tabular-nums"></div>
           </div>
         </div>
-
-        <!-- Fallback Manual Weight Input when past 7 days has no data -->
-        <div id="manual-weight-box" class="hidden mt-4 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-sm text-amber-900">
-            <span class="font-semibold">近 7 天尚無體重紀錄</span>，請先輸入暫時計算用體重（或前往體態紀錄新增）：
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="manual-weight-input" type="number" step="0.1" min="20" max="250" value="65.0"
-              class="w-28 px-3 py-2 rounded-xl border border-amber-300 bg-white text-slate-900 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <span class="text-sm font-medium text-amber-900">kg</span>
-          </div>
-        </div>
       </div>
 
-      <!-- 規劃控制區 -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+      <!-- 規劃控制區（支援鎖定檢視與修改儲存） -->
+      <div id="plan-control-card" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition-colors">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900">目前營養計畫</h2>
+            <span id="plan-lock-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+          </div>
+
+          <!-- Action Buttons: View vs Edit -->
+          <div class="flex items-center gap-2">
+            <button id="btn-plan-edit" type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold shadow-xs transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
+              </svg>
+              修改計畫
+            </button>
+            <button id="btn-plan-cancel" type="button"
+              class="hidden px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              取消
+            </button>
+            <button id="btn-plan-save" type="button"
+              class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              儲存計畫
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+          <!-- Start Date -->
+          <div class="md:col-span-3">
+            <label for="plan-start-date" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">起始日期</label>
+            <input id="plan-start-date" type="date"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-600 disabled:border-slate-200 disabled:cursor-not-allowed transition" />
+          </div>
+
           <!-- Mode Segmented Control -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">目前飲食階段</label>
-            <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-              <button id="mode-bulk" type="button" class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2">
+          <div class="md:col-span-4">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">飲食階段</label>
+            <div id="mode-switch-wrap" class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+              <button id="mode-bulk" type="button" class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed">
                 <span>增肌期</span>
               </button>
-              <button id="mode-cut" type="button" class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2">
+              <button id="mode-cut" type="button" class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed">
                 <span>減脂期</span>
               </button>
             </div>
           </div>
 
           <!-- Target Calories Input + Quick Adjust -->
-          <div>
+          <div class="md:col-span-5">
             <div class="flex items-center justify-between mb-2">
               <label for="target-calories" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">目標一日熱量 (kcal)</label>
-              <div class="flex items-center gap-1">
-                <button type="button" data-cal-delta="-100" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition">-100</button>
-                <button type="button" data-cal-delta="-50" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition">-50</button>
-                <button type="button" data-cal-delta="50" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition">+50</button>
-                <button type="button" data-cal-delta="100" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition">+100</button>
+              <div id="cal-adj-group" class="flex items-center gap-1">
+                <button type="button" data-cal-delta="-100" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition disabled:opacity-40 disabled:pointer-events-none">-100</button>
+                <button type="button" data-cal-delta="-50" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition disabled:opacity-40 disabled:pointer-events-none">-50</button>
+                <button type="button" data-cal-delta="50" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition disabled:opacity-40 disabled:pointer-events-none">+50</button>
+                <button type="button" data-cal-delta="100" class="cal-adj-btn px-2 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 tabular-nums transition disabled:opacity-40 disabled:pointer-events-none">+100</button>
               </div>
             </div>
             <div class="relative">
               <input id="target-calories" type="number" step="50" min="800" max="6000" value="2300"
-                class="w-full px-4 py-2.5 pr-14 rounded-xl border border-slate-300 text-xl font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition" />
+                class="w-full px-4 py-2.5 pr-14 rounded-xl border border-slate-300 text-xl font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 disabled:bg-slate-50 disabled:text-slate-700 disabled:border-slate-200 disabled:cursor-not-allowed transition" />
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">kcal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Mode Info Bar (Base Weight Snapshot Notice / Manual Input Fallback) -->
+        <div id="edit-weight-notice" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-700">
+          <div id="edit-weight-notice-text" class="flex items-center gap-2"></div>
+          <div class="flex items-center gap-2">
+            <button id="btn-sync-7day-weight" type="button" class="hidden px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              改用最新 7 日平均
+            </button>
+            <div id="manual-weight-inline" class="hidden flex items-center gap-1.5">
+              <span class="font-semibold text-amber-900">手動基準體重：</span>
+              <input id="manual-weight-input" type="number" step="0.1" min="20" max="250" value="65.0"
+                class="w-24 px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-slate-900 font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <span class="font-medium text-amber-900">kg</span>
             </div>
           </div>
         </div>
@@ -235,7 +275,7 @@
               <p id="res-cal-sub" class="text-xs text-slate-500 tabular-nums"></p>
             </div>
             <div class="mt-5 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
-              <span>計算基準體重</span>
+              <span>鎖定基準體重</span>
               <span id="res-base-weight" class="font-semibold text-slate-700 tabular-nums">-- kg</span>
             </div>
           </div>
@@ -342,40 +382,89 @@
           </div>
         </div>
       </div>
+
+      <!-- 計畫歷程紀錄（可摺疊） -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <button id="btn-toggle-plan-history" type="button"
+          class="w-full px-5 sm:px-6 py-4 flex items-center justify-between text-left hover:bg-slate-50/70 transition">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold text-slate-900">計畫歷程紀錄</h2>
+            <span id="plan-history-count" class="text-xs font-medium text-slate-500 tabular-nums">(共 0 筆)</span>
+          </div>
+          <svg id="plan-history-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <div id="plan-history-body" class="hidden px-5 sm:px-6 pb-5 pt-1 border-t border-slate-100">
+          <p class="text-xs text-slate-500 mb-3">每次儲存計畫都會自動記錄於此，並同步顯示於「體態紀錄」趨勢圖表中；點擊編輯可修正過去日期的計畫。</p>
+          <div class="overflow-x-auto max-h-72 overflow-y-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-xs text-slate-500 sticky top-0 border-b border-slate-200 z-10">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">起始日期</th>
+                  <th class="px-4 py-2.5 font-semibold">飲食階段</th>
+                  <th class="px-4 py-2.5 font-semibold">目標熱量</th>
+                  <th class="px-4 py-2.5 font-semibold">鎖定體重</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody id="plan-history-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: 體態紀錄 ==================== -->
     <section id="view-records" class="hidden space-y-6">
 
-      <!-- 趨勢圖表卡片 -->
+      <!-- 趨勢圖表卡片（含計畫資訊疊加） -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-base font-bold text-slate-900">體態變化趨勢</h2>
-          <div class="flex flex-wrap items-center gap-3">
-            <!-- Layer Toggles -->
-            <div class="flex items-center gap-3 text-xs font-semibold">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="toggle-chart-weight" type="checkbox" checked class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300" />
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                <span class="text-slate-700">體重</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input id="toggle-chart-bf" type="checkbox" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 border-slate-300" />
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                <span class="text-slate-700">體脂</span>
-              </label>
-            </div>
-
-            <!-- Granularity Switch -->
-            <div class="inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-              <button data-gran="day" class="gran-btn px-3 py-1.5 rounded-lg transition">日</button>
-              <button data-gran="week" class="gran-btn px-3 py-1.5 rounded-lg transition">週平均</button>
-              <button data-gran="month" class="gran-btn px-3 py-1.5 rounded-lg transition">月平均</button>
-            </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 class="text-base font-bold text-slate-900">體態與計畫變化趨勢</h2>
+          <!-- Granularity Switch -->
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+            <button data-gran="day" class="gran-btn px-3 py-1.5 rounded-lg transition">日</button>
+            <button data-gran="week" class="gran-btn px-3 py-1.5 rounded-lg transition">週平均</button>
+            <button data-gran="month" class="gran-btn px-3 py-1.5 rounded-lg transition">月平均</button>
           </div>
         </div>
 
-        <div class="relative w-full h-64 sm:h-80">
+        <!-- Layer Toggles Bar -->
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pb-3 mb-3 border-b border-slate-100 text-xs font-semibold">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="toggle-chart-weight" type="checkbox" checked class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300" />
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            <span class="text-slate-700">體重</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="toggle-chart-bf" type="checkbox" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 border-slate-300" />
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span class="text-slate-700">體脂</span>
+          </label>
+          <span class="text-slate-200 hidden sm:inline">|</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="toggle-chart-plan-bg" type="checkbox" checked class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-slate-300" />
+            <span class="inline-flex items-center overflow-hidden rounded-xs border border-slate-200 w-4 h-2.5">
+              <span class="w-1/2 h-full bg-teal-200/80"></span>
+              <span class="w-1/2 h-full bg-orange-200/80"></span>
+            </span>
+            <span class="text-slate-700">階段底色</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="toggle-chart-plan-markers" type="checkbox" checked class="w-4 h-4 rounded text-slate-600 focus:ring-slate-500 border-slate-300" />
+            <span class="w-3 border-t-2 border-dashed border-slate-400"></span>
+            <span class="text-slate-700">切換標記</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="toggle-chart-plan-cal" type="checkbox" checked class="w-4 h-4 rounded text-indigo-500 focus:ring-indigo-500 border-slate-300" />
+            <span class="w-3 border-t-2 border-indigo-400"></span>
+            <span class="text-slate-700">熱量階梯</span>
+          </label>
+        </div>
+
+        <div class="relative w-full h-72 sm:h-80">
           <canvas id="bodyChart"></canvas>
           <div id="chart-empty" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-400 text-sm">
             <p>尚無體態紀錄，請於下方新增資料</p>
@@ -637,7 +726,7 @@
       <!-- 資料備份與管理 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
         <h2 class="text-base font-bold text-slate-900 mb-1">資料備份與管理</h2>
-        <p class="text-xs text-slate-500 mb-4">所有資料皆儲存在此裝置的瀏覽器本機，建議定期匯出備份。</p>
+        <p class="text-xs text-slate-500 mb-4">所有資料皆儲存在此裝置的瀏覽器本機（含體態紀錄、公式常數與計畫歷程），建議定期匯出備份。</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <button id="btn-export-json" type="button"
@@ -658,7 +747,11 @@
           </button>
         </div>
 
-        <div class="mt-4 pt-4 border-t border-slate-100 flex justify-end">
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap justify-end gap-2">
+          <button id="btn-clear-plans" type="button"
+            class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition">
+            清空計畫歷程
+          </button>
           <button id="btn-clear-all" type="button"
             class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold transition">
             清空所有體態紀錄
@@ -710,11 +803,12 @@
 
   <script>
     /* =========================================================================
-     * 1. Constants & Default State
+     * 1. Constants & Default State (100% compatible with v1/v3 localStorage keys)
      * ========================================================================= */
     const STORAGE_KEY_RECORDS = 'body_planner_records_v1';
     const STORAGE_KEY_SETTINGS = 'body_planner_settings_v1';
     const STORAGE_KEY_META = 'body_planner_meta_v1';
+    const STORAGE_KEY_PLANS = 'body_planner_plans_v1';
 
     const DEFAULT_SETTINGS = {
       mealsPerDay: 3,
@@ -726,14 +820,33 @@
 
     let state = {
       activeTab: 'planner',
-      mode: 'bulk', // 'bulk' | 'cut'
-      targetCalories: 2300,
+      // Plan editing & draft state
+      isEditingPlan: false,
+      editingExistingDate: null, // if editing a specific historical plan row
+      draft: {
+        startDate: '',
+        mode: 'bulk', // 'bulk' | 'cut'
+        targetCalories: 2300,
+        baseWeight: 65.0,
+        weightSource: '7day', // '7day' | 'manual' | 'locked'
+      },
       manualWeight: 65.0,
+      planHistoryOpen: false,
+
+      // Chart display options
       chartGranularity: 'day', // 'day' | 'week' | 'month'
       showWeight: true,
       showBF: true,
+      showPlanBg: true,
+      showPlanMarkers: true,
+      showPlanCal: true,
+
+      // Records input mode
       inputMode: 'single', // 'single' | 'batch'
+
+      // Persisted data
       records: {}, // { 'YYYY-MM-DD': { weight: 65.4, bodyFat: 15.8 | null } }
+      plans: [],   // [{ startDate: 'YYYY-MM-DD', mode: 'bulk'|'cut', targetCalories: 2300, baseWeight: 65.4, weightSource: '7day'|'manual' }]
       settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
       meta: { initialized: false, isSample: false, bannerDismissed: false },
     };
@@ -743,7 +856,7 @@
     let modalCallback = null;
 
     /* =========================================================================
-     * 2. Date Helpers (Local Timezone)
+     * 2. Date & Formatting Helpers (Local Timezone)
      * ========================================================================= */
     function toDateStr(date) {
       const y = date.getFullYear();
@@ -771,7 +884,6 @@
       return `週${WEEKDAYS[parseDateStr(dateStr).getDay()]}`;
     }
 
-    // Get Monday of the week for a given YYYY-MM-DD
     function getMondayStr(dateStr) {
       const d = parseDateStr(dateStr);
       const day = d.getDay();
@@ -784,8 +896,41 @@
       return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
     }
 
+    function normalizePlans(arr) {
+      if (!Array.isArray(arr)) return [];
+      const byDate = new Map();
+      for (const p of arr) {
+        if (!p || typeof p.startDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(p.startDate)) continue;
+        const mode = p.mode === 'cut' ? 'cut' : 'bulk';
+        const kcal = Math.max(0, Math.round(Number(p.targetCalories) || 0));
+        const bw = Number(p.baseWeight);
+        byDate.set(p.startDate, {
+          startDate: p.startDate,
+          mode,
+          targetCalories: kcal,
+          baseWeight: !isNaN(bw) && bw > 0 ? Number(bw.toFixed(2)) : 65.0,
+          weightSource: p.weightSource === 'manual' ? 'manual' : '7day',
+        });
+      }
+      return Array.from(byDate.values()).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    }
+
+    function getLatestPlan() {
+      if (!state.plans.length) return null;
+      return state.plans[state.plans.length - 1];
+    }
+
+    function getEffectivePlanForDate(dateStr) {
+      let active = null;
+      for (const p of state.plans) {
+        if (p.startDate <= dateStr) active = p;
+        else break;
+      }
+      return active;
+    }
+
     /* =========================================================================
-     * 3. Storage & 365-Day Pruning
+     * 3. Storage & 365-Day Pruning (Backward compatible with v1/v3 data)
      * ========================================================================= */
     function pruneOldRecords(records) {
       const cutoff = toDateStr(addDays(new Date(), -365));
@@ -806,7 +951,6 @@
     function generateSampleData() {
       const today = new Date();
       const sample = {};
-      // Realistic 28-day slight lean bulk trend: ~65.0 -> ~65.9 kg, BF ~15.6 -> ~16.0%
       const wNoise = [0.2, -0.1, 0.3, 0.0, -0.2, 0.1, 0.2, -0.3, 0.1, 0.4, -0.1, 0.0, 0.2, -0.2, 0.1, 0.3, -0.1, 0.2, 0.0, -0.2, 0.3, 0.1, -0.1, 0.2, 0.0, 0.3, -0.1, 0.1];
       const bfNoise = [0.1, -0.2, 0.2, 0.0, -0.1, 0.1, -0.1, 0.2, 0.0, -0.2, 0.1, 0.2, -0.1, 0.0, 0.1, -0.2, 0.2, 0.0, -0.1, 0.1, 0.2, -0.1, 0.0, 0.1, -0.1, 0.1, 0.0, -0.1];
       for (let i = 27; i >= 0; i--) {
@@ -820,6 +964,15 @@
         };
       }
       return sample;
+    }
+
+    function generateSamplePlans() {
+      const today = new Date();
+      return normalizePlans([
+        { startDate: toDateStr(addDays(today, -27)), mode: 'bulk', targetCalories: 2250, baseWeight: 65.10, weightSource: '7day' },
+        { startDate: toDateStr(addDays(today, -17)), mode: 'bulk', targetCalories: 2350, baseWeight: 65.42, weightSource: '7day' },
+        { startDate: toDateStr(addDays(today, -7)),  mode: 'cut',  targetCalories: 1950, baseWeight: 65.76, weightSource: '7day' },
+      ]);
     }
 
     function loadState() {
@@ -839,15 +992,30 @@
         }
 
         const rawRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-        if (rawRecords) {
+        const rawPlans = localStorage.getItem(STORAGE_KEY_PLANS);
+
+        if (rawRecords !== null) {
+          // Existing user data from v1/v3 — preserve untouched!
           state.records = pruneOldRecords(JSON.parse(rawRecords));
+          state.plans = rawPlans ? normalizePlans(JSON.parse(rawPlans)) : [];
         } else if (!state.meta.initialized) {
-          // First visit: load 28-day sample data
+          // Brand new visit: load sample records + sample plans
           state.records = generateSampleData();
+          state.plans = generateSamplePlans();
           state.meta.initialized = true;
           state.meta.isSample = true;
           state.meta.bannerDismissed = false;
           saveAll();
+        } else {
+          state.plans = rawPlans ? normalizePlans(JSON.parse(rawPlans)) : [];
+        }
+
+        // Initialize planner view state (locked if plans exist; edit mode if no plans exist yet)
+        if (state.plans.length > 0) {
+          state.isEditingPlan = false;
+          syncDraftFromPlan(getLatestPlan());
+        } else {
+          enterNewPlanEditMode(false);
         }
       } catch (err) {
         console.error('載入資料失敗:', err);
@@ -857,6 +1025,11 @@
     function saveRecords() {
       state.records = pruneOldRecords(state.records);
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(state.records));
+    }
+
+    function savePlans() {
+      state.plans = normalizePlans(state.plans);
+      localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(state.plans));
     }
 
     function saveSettings() {
@@ -869,12 +1042,118 @@
 
     function saveAll() {
       saveRecords();
+      savePlans();
       saveSettings();
       saveMeta();
     }
 
     /* =========================================================================
-     * 4. UI Feedback (Toast & Confirm Modal)
+     * 4. Plan Draft & Lock Transitions
+     * ========================================================================= */
+    function syncDraftFromPlan(plan) {
+      if (!plan) return;
+      state.draft = {
+        startDate: plan.startDate,
+        mode: plan.mode,
+        targetCalories: plan.targetCalories,
+        baseWeight: plan.baseWeight,
+        weightSource: plan.weightSource || '7day',
+      };
+    }
+
+    function enterNewPlanEditMode(render = true) {
+      const latest = getLatestPlan();
+      const curr = getRangeStats(-6, 0);
+      const has7Day = curr.avgWeight !== null;
+
+      state.isEditingPlan = true;
+      state.editingExistingDate = null;
+      state.draft = {
+        startDate: getTodayStr(),
+        mode: latest ? latest.mode : 'bulk',
+        targetCalories: latest ? latest.targetCalories : 2300,
+        baseWeight: has7Day ? Number(curr.avgWeight.toFixed(2)) : (latest ? latest.baseWeight : state.manualWeight),
+        weightSource: has7Day ? '7day' : 'manual',
+      };
+      if (!has7Day) {
+        state.manualWeight = state.draft.baseWeight;
+      }
+      if (render) renderPlanner();
+    }
+
+    function enterHistoricalPlanEditMode(startDate) {
+      const target = state.plans.find(p => p.startDate === startDate);
+      if (!target) return;
+      state.isEditingPlan = true;
+      state.editingExistingDate = target.startDate;
+      state.draft = {
+        startDate: target.startDate,
+        mode: target.mode,
+        targetCalories: target.targetCalories,
+        baseWeight: target.baseWeight,
+        weightSource: target.weightSource || '7day',
+      };
+      state.manualWeight = target.baseWeight;
+      renderPlanner();
+      document.getElementById('plan-control-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`已載入 ${target.startDate} 計畫，修改後按下儲存即可更新`);
+    }
+
+    function cancelPlanEdit() {
+      const latest = getLatestPlan();
+      if (!latest) return;
+      state.isEditingPlan = false;
+      state.editingExistingDate = null;
+      syncDraftFromPlan(latest);
+      renderPlanner();
+    }
+
+    function commitPlanEdit() {
+      const startDate = state.draft.startDate;
+      const kcal = Math.round(Number(state.draft.targetCalories) || 0);
+      if (!startDate) {
+        showToast('請選擇計畫起始日期', true);
+        return;
+      }
+      if (kcal < 500 || kcal > 10000) {
+        showToast('請輸入合理的目標熱量（500 ～ 10000 kcal）', true);
+        return;
+      }
+
+      const bw = Number(state.draft.baseWeight);
+      if (isNaN(bw) || bw < 20 || bw > 250) {
+        showToast('請輸入合理的基準體重', true);
+        return;
+      }
+
+      // If editing an existing historical plan and its startDate was changed, remove old entry first
+      if (state.editingExistingDate && state.editingExistingDate !== startDate) {
+        state.plans = state.plans.filter(p => p.startDate !== state.editingExistingDate);
+      }
+
+      // Upsert by startDate
+      const existingIdx = state.plans.findIndex(p => p.startDate === startDate);
+      const record = {
+        startDate,
+        mode: state.draft.mode,
+        targetCalories: kcal,
+        baseWeight: Number(bw.toFixed(2)),
+        weightSource: state.draft.weightSource === 'manual' ? 'manual' : '7day',
+      };
+
+      if (existingIdx >= 0) state.plans[existingIdx] = record;
+      else state.plans.push(record);
+
+      state.isEditingPlan = false;
+      state.editingExistingDate = null;
+      savePlans();
+      syncDraftFromPlan(getLatestPlan());
+      renderAll();
+      showToast(`已儲存計畫（${startDate} 起｜${record.mode === 'bulk' ? '增肌期' : '減脂期'} ${record.targetCalories} kcal）`);
+    }
+
+    /* =========================================================================
+     * 5. UI Feedback (Toast & Confirm Modal)
      * ========================================================================= */
     function showToast(msg, isError = false) {
       const toast = document.getElementById('toast');
@@ -905,10 +1184,9 @@
     }
 
     /* =========================================================================
-     * 5. Core Calculation Engine
+     * 6. Core Calculation Engine
      * ========================================================================= */
     function getRangeStats(startOffset, endOffset) {
-      // e.g. startOffset = -6, endOffset = 0 => past 7 days including today
       const today = new Date();
       const startStr = toDateStr(addDays(today, startOffset));
       const endStr = toDateStr(addDays(today, endOffset));
@@ -939,10 +1217,6 @@
       };
     }
 
-    /**
-     * Sliding Window Clamping Formula:
-     * Ensures at least ±err (span = 2 * err) width whenever absMax - absMin >= span.
-     */
     function calcMacroRange(weight, calories, pct, kcalPerGram, minMult, maxMult, err) {
       const absMin = Math.round(minMult * weight);
       const absMax = Math.round(maxMult * weight);
@@ -973,7 +1247,7 @@
     }
 
     /* =========================================================================
-     * 6. Render: Planner Tab
+     * 7. Render: Planner Tab
      * ========================================================================= */
     function renderPlanner() {
       const curr = getRangeStats(-6, 0);
@@ -999,12 +1273,10 @@
           document.getElementById('comp-weight-diff').textContent = '尚無前週資料';
           document.getElementById('comp-weight-prev').textContent = '前 7 日平均：--';
         }
-        document.getElementById('manual-weight-box').classList.add('hidden');
       } else {
         document.getElementById('comp-weight-val').textContent = '-- kg';
         document.getElementById('comp-weight-diff').textContent = '';
         document.getElementById('comp-weight-prev').textContent = '近 7 日尚無紀錄';
-        document.getElementById('manual-weight-box').classList.remove('hidden');
       }
 
       // Body Fat comparison
@@ -1028,22 +1300,101 @@
         document.getElementById('comp-bf-prev').textContent = '近 7 日尚無體脂紀錄';
       }
 
-      // Mode styling
-      const isBulk = state.mode === 'bulk';
+      // Active display source: draft if editing, else latest locked plan
+      const latestPlan = getLatestPlan();
+      const editing = state.isEditingPlan || !latestPlan;
+      const viewPlan = editing ? state.draft : latestPlan;
+
+      // Update Plan Control Card state (Locked vs Editing)
+      const controlCard = document.getElementById('plan-control-card');
+      const lockBadge = document.getElementById('plan-lock-badge');
+      const btnEdit = document.getElementById('btn-plan-edit');
+      const btnCancel = document.getElementById('btn-plan-cancel');
+      const btnSave = document.getElementById('btn-plan-save');
+
+      const startDateInput = document.getElementById('plan-start-date');
+      const calInput = document.getElementById('target-calories');
       const btnBulk = document.getElementById('mode-bulk');
       const btnCut = document.getElementById('mode-cut');
-      if (isBulk) {
-        btnBulk.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all bg-teal-600 text-white shadow-sm';
-        btnCut.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
-      } else {
-        btnBulk.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
-        btnCut.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all bg-orange-600 text-white shadow-sm';
+      const calAdjBtns = document.querySelectorAll('.cal-adj-btn');
+
+      startDateInput.value = viewPlan.startDate;
+      if (document.activeElement !== calInput) {
+        calInput.value = viewPlan.targetCalories;
       }
 
-      // Calculate nutrition targets
-      const W = curr.avgWeight !== null ? curr.avgWeight : state.manualWeight;
-      const C = Math.max(0, Number(state.targetCalories) || 0);
-      const cfg = state.settings[state.mode];
+      startDateInput.disabled = !editing;
+      calInput.disabled = !editing;
+      btnBulk.disabled = !editing;
+      btnCut.disabled = !editing;
+      calAdjBtns.forEach(b => { b.disabled = !editing; });
+
+      if (editing) {
+        controlCard.className = 'bg-white rounded-2xl border-2 border-teal-500/60 shadow-sm p-5 sm:p-6 transition-colors';
+        lockBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        lockBadge.textContent = latestPlan
+          ? (state.editingExistingDate ? `編輯歷程：${state.editingExistingDate}` : '編輯中（尚未儲存）')
+          : '尚未建立計畫，請儲存第一筆';
+        btnEdit.classList.add('hidden');
+        btnSave.classList.remove('hidden');
+        btnCancel.classList.toggle('hidden', !latestPlan);
+      } else {
+        controlCard.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition-colors';
+        lockBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 tabular-nums';
+        lockBadge.textContent = `已鎖定｜${latestPlan.startDate} 起生效`;
+        btnEdit.classList.remove('hidden');
+        btnSave.classList.add('hidden');
+        btnCancel.classList.add('hidden');
+      }
+
+      // Edit Mode Weight Snapshot Bar
+      const noticeBox = document.getElementById('edit-weight-notice');
+      const noticeText = document.getElementById('edit-weight-notice-text');
+      const sync7Btn = document.getElementById('btn-sync-7day-weight');
+      const manualWrap = document.getElementById('manual-weight-inline');
+      const manualInput = document.getElementById('manual-weight-input');
+
+      if (editing) {
+        noticeBox.classList.remove('hidden');
+        const has7Day = curr.avgWeight !== null;
+        if (state.editingExistingDate) {
+          noticeBox.className = 'mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-700';
+          noticeText.innerHTML = `<span>此筆歷程鎖定體重為 <strong class="tabular-nums text-slate-900">${viewPlan.baseWeight.toFixed(2)} kg</strong>（同日儲存將覆蓋原紀錄）。</span>`;
+          sync7Btn.classList.toggle('hidden', !has7Day);
+          manualWrap.classList.add('hidden');
+        } else if (has7Day) {
+          noticeBox.className = 'mt-4 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/80 flex flex-wrap items-center justify-between gap-3 text-xs text-teal-900';
+          noticeText.innerHTML = `<span>按下儲存後，將同步鎖定近 7 日平均體重 <strong class="tabular-nums">${viewPlan.baseWeight.toFixed(2)} kg</strong> 作為本計畫基準。</span>`;
+          sync7Btn.classList.add('hidden');
+          manualWrap.classList.add('hidden');
+        } else {
+          noticeBox.className = 'mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900';
+          noticeText.innerHTML = `<span><strong>近 7 天尚無體重紀錄</strong>，請輸入基準體重（儲存後將鎖定此數值）：</span>`;
+          sync7Btn.classList.add('hidden');
+          manualWrap.classList.remove('hidden');
+          if (document.activeElement !== manualInput) {
+            manualInput.value = viewPlan.baseWeight;
+          }
+        }
+      } else {
+        noticeBox.classList.add('hidden');
+      }
+
+      // Mode styling
+      const isBulk = viewPlan.mode === 'bulk';
+      const lockedOpacity = editing ? '' : 'opacity-90';
+      if (isBulk) {
+        btnBulk.className = `py-2.5 px-4 rounded-lg text-sm font-bold transition-all bg-teal-600 text-white shadow-sm disabled:cursor-not-allowed ${lockedOpacity}`;
+        btnCut.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-900 disabled:hover:text-slate-500 disabled:cursor-not-allowed';
+      } else {
+        btnBulk.className = 'py-2.5 px-4 rounded-lg text-sm font-bold transition-all text-slate-500 hover:text-slate-900 disabled:hover:text-slate-500 disabled:cursor-not-allowed';
+        btnCut.className = `py-2.5 px-4 rounded-lg text-sm font-bold transition-all bg-orange-600 text-white shadow-sm disabled:cursor-not-allowed ${lockedOpacity}`;
+      }
+
+      // Calculate nutrition targets from viewPlan (uses locked baseWeight!)
+      const W = viewPlan.baseWeight;
+      const C = Math.max(0, Number(viewPlan.targetCalories) || 0);
+      const cfg = state.settings[viewPlan.mode];
       const meals = Math.max(1, parseInt(state.settings.mealsPerDay, 10) || 3);
 
       const calLow = Math.max(0, Math.round(C - cfg.calErr));
@@ -1051,9 +1402,9 @@
 
       document.getElementById('badge-cal-err').textContent = `±${cfg.calErr} kcal`;
       document.getElementById('res-cal-range').textContent = `${calLow} ～ ${calHigh} kcal`;
-      document.getElementById('res-cal-sub').textContent = `中心目標：${C} kcal（${isBulk ? '增肌期' : '減脂期'}）`;
+      document.getElementById('res-cal-sub').textContent = `中心目標：${C} kcal（${isBulk ? '增肌期' : '減脂期'}｜${viewPlan.startDate} 起）`;
       document.getElementById('res-base-weight').textContent =
-        `${W.toFixed(2)} kg${curr.avgWeight === null ? '（手動）' : '（7日平均）'}`;
+        `${W.toFixed(2)} kg（${viewPlan.weightSource === 'manual' ? '手動' : '7日平均'}）`;
 
       const pro = calcMacroRange(W, C, cfg.proPct, 4, cfg.proMin, cfg.proMax, cfg.proErr);
       const fat = calcMacroRange(W, C, cfg.fatPct, 9, cfg.fatMin, cfg.fatMax, cfg.fatErr);
@@ -1084,7 +1435,70 @@
       document.getElementById('badge-meal-fat-meta').textContent = `÷ ${meals} 餐`;
       document.getElementById('res-meal-fat-range').textContent = `${mealFatLow} ～ ${mealFatHigh} g`;
       document.getElementById('res-meal-fat-sub').textContent = `每日 ${fat.low} ～ ${fat.high} g 平均分配`;
+
+      renderPlanHistoryTable();
     }
+
+    function renderPlanHistoryTable() {
+      const countEl = document.getElementById('plan-history-count');
+      const tbody = document.getElementById('plan-history-tbody');
+      const body = document.getElementById('plan-history-body');
+      const chev = document.getElementById('plan-history-chevron');
+
+      countEl.textContent = `(共 ${state.plans.length} 筆)`;
+      body.classList.toggle('hidden', !state.planHistoryOpen);
+      chev.classList.toggle('rotate-180', state.planHistoryOpen);
+
+      if (state.plans.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400 text-sm">尚無已儲存的營養計畫紀錄</td></tr>`;
+        return;
+      }
+
+      const reversed = [...state.plans].reverse();
+      tbody.innerHTML = reversed.map((p, idx) => {
+        const isBulk = p.mode === 'bulk';
+        const badge = isBulk
+          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200/80">增肌期</span>'
+          : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-orange-50 text-orange-700 border border-orange-200/80">減脂期</span>';
+        const latestTag = idx === 0
+          ? '<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-white">目前</span>'
+          : '';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-medium text-slate-800 tabular-nums whitespace-nowrap">
+              ${p.startDate} <span class="text-xs text-slate-400 ml-1">${getWeekdayLabel(p.startDate)}</span>${latestTag}
+            </td>
+            <td class="px-4 py-2.5 whitespace-nowrap">${badge}</td>
+            <td class="px-4 py-2.5 font-semibold text-slate-900 tabular-nums whitespace-nowrap">${p.targetCalories} kcal</td>
+            <td class="px-4 py-2.5 text-slate-600 tabular-nums whitespace-nowrap">${p.baseWeight.toFixed(2)} kg</td>
+            <td class="px-4 py-2.5 text-right whitespace-nowrap space-x-2">
+              <button type="button" onclick="editPlanRecord('${p.startDate}')" class="text-xs font-semibold text-teal-600 hover:text-teal-800">編輯</button>
+              <button type="button" onclick="deletePlanRecord('${p.startDate}')" class="text-xs font-semibold text-red-500 hover:text-red-700">刪除</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.editPlanRecord = function (startDate) {
+      enterHistoricalPlanEditMode(startDate);
+    };
+
+    window.deletePlanRecord = function (startDate) {
+      openConfirmModal('刪除計畫紀錄', `確定要刪除起始日期為 ${startDate} 的營養計畫嗎？`, () => {
+        state.plans = state.plans.filter(p => p.startDate !== startDate);
+        savePlans();
+        if (state.plans.length === 0) {
+          enterNewPlanEditMode(false);
+        } else {
+          state.isEditingPlan = false;
+          state.editingExistingDate = null;
+          syncDraftFromPlan(getLatestPlan());
+        }
+        renderAll();
+        showToast(`已刪除 ${startDate} 的計畫紀錄`);
+      });
+    };
 
     function renderMacroCard(prefix, data, metaText, barColorCls) {
       document.getElementById(`badge-${prefix}-meta`).textContent = metaText;
@@ -1122,7 +1536,7 @@
     }
 
     /* =========================================================================
-     * 7. Render: Records Tab (Chart, Batch Table, History)
+     * 8. Render: Records Tab (Enhanced Chart + Plan Overlay, Batch, History)
      * ========================================================================= */
     function renderRecords() {
       renderChart();
@@ -1161,28 +1575,138 @@
 
     function getAggregatedChartData() {
       const dates = Object.keys(state.records).sort();
-      if (dates.length === 0) return { labels: [], weights: [], bfs: [], counts: [] };
+      if (dates.length === 0) {
+        return { labels: [], fullLabels: [], weights: [], bfs: [], counts: [], cals: [], modes: [], transitions: [], tooltipPlans: [] };
+      }
 
       if (state.chartGranularity === 'day') {
+        const cals = [];
+        const modes = [];
+        const transitions = [];
+        const tooltipPlans = [];
+        let prevPlanDate = null;
+
+        dates.forEach((d, idx) => {
+          const eff = getEffectivePlanForDate(d);
+          cals.push(eff ? eff.targetCalories : null);
+          modes.push(eff ? eff.mode : null);
+
+          if (eff) {
+            const label = `${eff.mode === 'bulk' ? '增肌期' : '減脂期'} ${eff.targetCalories} kcal`;
+            tooltipPlans.push(label);
+            // Mark transition when effective plan changes (or starts right on this date)
+            const isNewPlan = eff.startDate !== prevPlanDate;
+            if (isNewPlan && (idx > 0 || eff.startDate === d)) {
+              transitions.push({
+                index: idx,
+                mode: eff.mode,
+                label: `${eff.mode === 'bulk' ? '增' : '減'} ${eff.targetCalories}`,
+                fullText: `${eff.startDate.slice(5)} ${eff.mode === 'bulk' ? '增肌' : '減脂'} ${eff.targetCalories}`,
+              });
+            }
+            prevPlanDate = eff.startDate;
+          } else {
+            tooltipPlans.push(null);
+          }
+        });
+
         return {
           labels: dates.map(d => d.slice(5)),
           fullLabels: dates.map(d => `${d} (${getWeekdayLabel(d)})`),
           weights: dates.map(d => state.records[d].weight),
           bfs: dates.map(d => state.records[d].bodyFat),
           counts: dates.map(() => 1),
+          cals,
+          modes,
+          transitions,
+          tooltipPlans,
         };
       }
 
+      // Week or Month aggregation
       const groups = {};
       dates.forEach(d => {
         const key = state.chartGranularity === 'week' ? getMondayStr(d) : d.slice(0, 7);
-        if (!groups[key]) groups[key] = { wSum: 0, wCnt: 0, bfSum: 0, bfCnt: 0 };
+        if (!groups[key]) groups[key] = { wSum: 0, wCnt: 0, bfSum: 0, bfCnt: 0, minDate: d, maxDate: d };
+        const g = groups[key];
         const rec = state.records[d];
-        if (typeof rec.weight === 'number') { groups[key].wSum += rec.weight; groups[key].wCnt++; }
-        if (typeof rec.bodyFat === 'number') { groups[key].bfSum += rec.bodyFat; groups[key].bfCnt++; }
+        if (typeof rec.weight === 'number') { g.wSum += rec.weight; g.wCnt++; }
+        if (typeof rec.bodyFat === 'number') { g.bfSum += rec.bodyFat; g.bfCnt++; }
+        if (d < g.minDate) g.minDate = d;
+        if (d > g.maxDate) g.maxDate = d;
       });
 
       const keys = Object.keys(groups).sort();
+      const cals = [];
+      const modes = [];
+      const transitions = [];
+      const tooltipPlans = [];
+
+      keys.forEach((k, idx) => {
+        let bucketStart, bucketEnd;
+        if (state.chartGranularity === 'week') {
+          bucketStart = parseDateStr(k);
+          bucketEnd = addDays(bucketStart, 6);
+        } else {
+          const [y, m] = k.split('-').map(Number);
+          bucketStart = new Date(y, m - 1, 1);
+          bucketEnd = new Date(y, m, 0);
+        }
+
+        // Compute average effective daily calories & dominant mode across days in bucket
+        let calSum = 0, calDays = 0;
+        let bulkDays = 0, cutDays = 0;
+        const plansInBucket = [];
+        const seenPlanDates = new Set();
+
+        for (let dt = new Date(bucketStart); dt <= bucketEnd; dt = addDays(dt, 1)) {
+          const ds = toDateStr(dt);
+          const eff = getEffectivePlanForDate(ds);
+          if (eff) {
+            calSum += eff.targetCalories;
+            calDays++;
+            if (eff.mode === 'bulk') bulkDays++;
+            else cutDays++;
+            if (!seenPlanDates.has(eff.startDate)) {
+              seenPlanDates.add(eff.startDate);
+              plansInBucket.push(eff);
+            }
+          }
+        }
+
+        const avgCal = calDays > 0 ? Math.round(calSum / calDays) : null;
+        cals.push(avgCal);
+        const dominantMode = calDays === 0 ? null : (cutDays > bulkDays ? 'cut' : 'bulk');
+        modes.push(dominantMode);
+
+        // Plans that actually started inside this bucket
+        const bucketStartStr = toDateStr(bucketStart);
+        const bucketEndStr = toDateStr(bucketEnd);
+        const startedHere = state.plans.filter(p => p.startDate >= bucketStartStr && p.startDate <= bucketEndStr);
+
+        if (startedHere.length > 0) {
+          const lastStarted = startedHere[startedHere.length - 1];
+          const label = startedHere.length === 1
+            ? `${lastStarted.mode === 'bulk' ? '增' : '減'} ${lastStarted.targetCalories}`
+            : `${lastStarted.mode === 'bulk' ? '增' : '減'} ${lastStarted.targetCalories} (+${startedHere.length - 1})`;
+          transitions.push({
+            index: idx,
+            mode: lastStarted.mode,
+            label,
+          });
+        }
+
+        if (plansInBucket.length === 0) {
+          tooltipPlans.push(null);
+        } else if (plansInBucket.length === 1) {
+          const p = plansInBucket[0];
+          tooltipPlans.push(`${p.mode === 'bulk' ? '增肌期' : '減脂期'} ${p.targetCalories} kcal`);
+        } else {
+          const chain = plansInBucket.map(p => `${p.mode === 'bulk' ? '增' : '減'}${p.targetCalories}`).join(' → ');
+          tooltipPlans.push(`平均 ${avgCal} kcal（${chain}）`);
+        }
+      });
+
       return {
         labels: keys.map(k => state.chartGranularity === 'week' ? `${k.slice(5)}週` : k),
         fullLabels: keys.map(k => {
@@ -1195,8 +1719,134 @@
         weights: keys.map(k => groups[k].wCnt ? Number((groups[k].wSum / groups[k].wCnt).toFixed(2)) : null),
         bfs: keys.map(k => groups[k].bfCnt ? Number((groups[k].bfSum / groups[k].bfCnt).toFixed(2)) : null),
         counts: keys.map(k => groups[k].wCnt),
+        cals,
+        modes,
+        transitions,
+        tooltipPlans,
       };
     }
+
+    // Custom Chart.js Plugin: Phase Background Shading + Plan Transition Dashed Lines & Pill Badges
+    const planOverlayPlugin = {
+      id: 'planOverlay',
+      beforeDatasetsDraw(chart, _args, opts) {
+        if (!opts || !opts.showBg || !opts.modes || opts.modes.length === 0) return;
+        const { ctx, chartArea, scales } = chart;
+        const xScale = scales.x;
+        if (!chartArea || !xScale) return;
+
+        const modes = opts.modes;
+        const n = modes.length;
+        ctx.save();
+
+        const getBounds = (i) => {
+          const x = xScale.getPixelForValue(i);
+          const prevX = i > 0 ? xScale.getPixelForValue(i - 1) : x;
+          const nextX = i < n - 1 ? xScale.getPixelForValue(i + 1) : x;
+          const left = i === 0 ? chartArea.left : (prevX + x) / 2;
+          const right = i === n - 1 ? chartArea.right : (x + nextX) / 2;
+          return { left, right };
+        };
+
+        // Group contiguous identical modes into clean rectangles
+        let segStart = 0;
+        while (segStart < n) {
+          const m = modes[segStart];
+          let segEnd = segStart;
+          while (segEnd + 1 < n && modes[segEnd + 1] === m) segEnd++;
+          if (m === 'bulk' || m === 'cut') {
+            const xL = getBounds(segStart).left;
+            const xR = getBounds(segEnd).right;
+            ctx.fillStyle = m === 'bulk'
+              ? 'rgba(13, 148, 136, 0.065)'
+              : 'rgba(234, 88, 12, 0.065)';
+            ctx.fillRect(xL, chartArea.top, xR - xL, chartArea.bottom - chartArea.top);
+          }
+          segStart = segEnd + 1;
+        }
+        ctx.restore();
+      },
+      afterDatasetsDraw(chart, _args, opts) {
+        if (!opts || !opts.showMarkers || !opts.transitions || opts.transitions.length === 0) return;
+        const { ctx, chartArea, scales } = chart;
+        const xScale = scales.x;
+        if (!chartArea || !xScale) return;
+
+        ctx.save();
+        ctx.font = '600 10px Inter, "Noto Sans TC", sans-serif';
+        ctx.textBaseline = 'middle';
+
+        const pillH = 18;
+        const padX = 6;
+        // Track right edge of placed pills on row 0 and row 1 to prevent overlap
+        const rowRight = [-Infinity, -Infinity];
+
+        for (const tr of opts.transitions) {
+          const x = xScale.getPixelForValue(tr.index);
+          if (x < chartArea.left - 2 || x > chartArea.right + 2) continue;
+
+          const isBulk = tr.mode === 'bulk';
+          const lineColor = isBulk ? 'rgba(13, 148, 136, 0.55)' : 'rgba(234, 88, 12, 0.55)';
+          const bgFill = isBulk ? 'rgba(240, 253, 250, 0.96)' : 'rgba(255, 247, 237, 0.96)';
+          const borderStroke = isBulk ? 'rgba(13, 148, 136, 0.45)' : 'rgba(234, 88, 12, 0.45)';
+          const textColor = isBulk ? '#0f766e' : '#c2410c';
+
+          // Vertical dashed marker line
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 1.25;
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Pill badge with simple 2-row collision staggering
+          const textW = ctx.measureText(tr.label).width;
+          const pillW = textW + padX * 2;
+          let pillX = x - pillW / 2;
+          if (pillX < chartArea.left + 2) pillX = chartArea.left + 2;
+          if (pillX + pillW > chartArea.right - 2) pillX = chartArea.right - 2 - pillW;
+
+          let row = 0;
+          if (pillX < rowRight[0] + 4) {
+            row = 1;
+          }
+          if (row === 1 && pillX < rowRight[1] + 4) {
+            // Too crowded even on 2nd row: keep dashed line, skip badge text
+            continue;
+          }
+          rowRight[row] = pillX + pillW;
+
+          const pillY = chartArea.top + 4 + row * (pillH + 4);
+          const r = 5;
+
+          ctx.beginPath();
+          ctx.moveTo(pillX + r, pillY);
+          ctx.lineTo(pillX + pillW - r, pillY);
+          ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + r);
+          ctx.lineTo(pillX + pillW, pillY + pillH - r);
+          ctx.quadraticCurveTo(pillX + pillW, pillY + pillH, pillX + pillW - r, pillY + pillH);
+          ctx.lineTo(pillX + r, pillY + pillH);
+          ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + pillH - r);
+          ctx.lineTo(pillX, pillY + r);
+          ctx.quadraticCurveTo(pillX, pillY, pillX + r, pillY);
+          ctx.closePath();
+
+          ctx.fillStyle = bgFill;
+          ctx.fill();
+          ctx.strokeStyle = borderStroke;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = textColor;
+          ctx.textAlign = 'center';
+          ctx.fillText(tr.label, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+        }
+
+        ctx.restore();
+      },
+    };
 
     function renderChart() {
       const data = getAggregatedChartData();
@@ -1208,11 +1858,17 @@
       }
       emptyEl.classList.add('hidden');
 
+      // Compute clean padding for hidden calorie axis so stepped line sits nicely
+      const validCals = data.cals.filter(v => typeof v === 'number');
+      const calMin = validCals.length ? Math.min(...validCals) - 350 : 1200;
+      const calMax = validCals.length ? Math.max(...validCals) + 450 : 3000;
+
       const ctx = document.getElementById('bodyChart').getContext('2d');
       if (chartInstance) chartInstance.destroy();
 
       chartInstance = new Chart(ctx, {
         type: 'line',
+        plugins: [planOverlayPlugin],
         data: {
           labels: data.labels,
           datasets: [
@@ -1228,6 +1884,7 @@
               tension: 0.25,
               spanGaps: true,
               hidden: !state.showWeight,
+              order: 1,
             },
             {
               label: '體脂 (%)',
@@ -1241,15 +1898,40 @@
               tension: 0.25,
               spanGaps: true,
               hidden: !state.showBF,
+              order: 2,
+            },
+            {
+              label: '目標熱量 (kcal)',
+              data: data.cals,
+              yAxisID: 'yCal',
+              borderColor: 'rgba(99, 102, 241, 0.65)',
+              backgroundColor: 'rgba(99, 102, 241, 0.08)',
+              borderWidth: 1.8,
+              borderDash: [5, 3],
+              stepped: 'before',
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              spanGaps: false,
+              hidden: !state.showPlanCal || validCals.length === 0,
+              order: 3,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: { top: state.showPlanMarkers && data.transitions.length > 0 ? 6 : 0 },
+          },
           interaction: { mode: 'index', intersect: false },
           plugins: {
             legend: { display: false },
+            planOverlay: {
+              showBg: state.showPlanBg,
+              showMarkers: state.showPlanMarkers,
+              modes: data.modes,
+              transitions: data.transitions,
+            },
             tooltip: {
               backgroundColor: 'rgba(15, 23, 42, 0.92)',
               padding: 10,
@@ -1259,6 +1941,12 @@
                   const idx = items[0].dataIndex;
                   const extra = state.chartGranularity !== 'day' ? `（共 ${data.counts[idx]} 筆）` : '';
                   return `${data.fullLabels[idx]}${extra}`;
+                },
+                afterBody: (items) => {
+                  if (!items || !items.length) return '';
+                  const idx = items[0].dataIndex;
+                  const planInfo = data.tooltipPlans[idx];
+                  return planInfo ? `\n生效計畫：${planInfo}` : '';
                 },
               },
             },
@@ -1283,6 +1971,14 @@
               grid: { drawOnChartArea: false },
               ticks: { color: '#d97706', font: { size: 11 } },
               title: { display: true, text: '體脂 (%)', color: '#d97706', font: { size: 11, weight: 'bold' } },
+            },
+            yCal: {
+              type: 'linear',
+              position: 'right',
+              display: false,
+              min: calMin,
+              max: calMax,
+              grid: { drawOnChartArea: false },
             },
           },
         },
@@ -1333,7 +2029,6 @@
         tbody.appendChild(tr);
       }
 
-      // Keyboard Enter navigation between batch inputs
       const inputs = Array.from(tbody.querySelectorAll('.batch-input'));
       inputs.forEach((inp, idx) => {
         inp.addEventListener('keydown', (e) => {
@@ -1395,7 +2090,7 @@
     };
 
     /* =========================================================================
-     * 8. Render: Settings Tab & Banner
+     * 9. Render: Settings Tab & Banner
      * ========================================================================= */
     function renderSettings() {
       document.getElementById('setting-meals-per-day').value = state.settings.mealsPerDay;
@@ -1415,7 +2110,7 @@
     }
 
     /* =========================================================================
-     * 9. Navigation & Global Render
+     * 10. Navigation & Global Render
      * ========================================================================= */
     window.switchTab = function (tabName) {
       state.activeTab = tabName;
@@ -1450,7 +2145,7 @@
     }
 
     /* =========================================================================
-     * 10. Event Listeners & Init
+     * 11. Event Listeners & Init
      * ========================================================================= */
     function bindEvents() {
       // Navigation
@@ -1465,37 +2160,59 @@
         renderBanner();
       });
       document.getElementById('btn-banner-clear').addEventListener('click', () => {
-        openConfirmModal('清空範例資料', '確定要清空目前的範例資料，開始記錄自己的數據嗎？', () => {
+        openConfirmModal('清空範例資料', '確定要清空目前的範例體態與範例計畫，開始記錄自己的數據嗎？', () => {
           state.records = {};
+          state.plans = [];
           state.meta.isSample = false;
           state.meta.bannerDismissed = true;
+          enterNewPlanEditMode(false);
           saveAll();
           renderAll();
           showToast('已清空範例資料');
         });
       });
 
-      // Planner Controls
+      // Plan Lock / Edit / Save / Cancel
+      document.getElementById('btn-plan-edit').addEventListener('click', () => {
+        enterNewPlanEditMode(true);
+      });
+      document.getElementById('btn-plan-cancel').addEventListener('click', () => {
+        cancelPlanEdit();
+      });
+      document.getElementById('btn-plan-save').addEventListener('click', () => {
+        commitPlanEdit();
+      });
+
+      document.getElementById('plan-start-date').addEventListener('change', (e) => {
+        if (!state.isEditingPlan && state.plans.length > 0) return;
+        state.draft.startDate = e.target.value;
+        renderPlanner();
+      });
+
       document.getElementById('mode-bulk').addEventListener('click', () => {
-        state.mode = 'bulk';
+        if (!state.isEditingPlan && state.plans.length > 0) return;
+        state.draft.mode = 'bulk';
         renderPlanner();
       });
       document.getElementById('mode-cut').addEventListener('click', () => {
-        state.mode = 'cut';
+        if (!state.isEditingPlan && state.plans.length > 0) return;
+        state.draft.mode = 'cut';
         renderPlanner();
       });
 
       const calInput = document.getElementById('target-calories');
       calInput.addEventListener('input', () => {
-        state.targetCalories = Number(calInput.value) || 0;
+        if (!state.isEditingPlan && state.plans.length > 0) return;
+        state.draft.targetCalories = Number(calInput.value) || 0;
         renderPlanner();
       });
 
       document.querySelectorAll('.cal-adj-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!state.isEditingPlan && state.plans.length > 0) return;
           const delta = Number(btn.dataset.calDelta);
-          state.targetCalories = Math.max(800, (Number(calInput.value) || 0) + delta);
-          calInput.value = state.targetCalories;
+          state.draft.targetCalories = Math.max(800, (Number(calInput.value) || 0) + delta);
+          calInput.value = state.draft.targetCalories;
           renderPlanner();
         });
       });
@@ -1504,26 +2221,45 @@
         const val = Number(e.target.value);
         if (val > 0) {
           state.manualWeight = val;
+          state.draft.baseWeight = val;
+          state.draft.weightSource = 'manual';
           renderPlanner();
         }
       });
 
-      // Copy Plan Text (using execCommand for iframe compatibility)
-      document.getElementById('btn-copy-plan').addEventListener('click', () => {
+      document.getElementById('btn-sync-7day-weight').addEventListener('click', () => {
         const curr = getRangeStats(-6, 0);
-        const W = curr.avgWeight !== null ? curr.avgWeight : state.manualWeight;
-        const C = Math.max(0, Number(state.targetCalories) || 0);
-        const cfg = state.settings[state.mode];
+        if (curr.avgWeight !== null) {
+          state.draft.baseWeight = Number(curr.avgWeight.toFixed(2));
+          state.draft.weightSource = '7day';
+          renderPlanner();
+          showToast(`已更新基準體重為最新 7 日平均 (${state.draft.baseWeight.toFixed(2)} kg)`);
+        }
+      });
+
+      // Plan History Toggle
+      document.getElementById('btn-toggle-plan-history').addEventListener('click', () => {
+        state.planHistoryOpen = !state.planHistoryOpen;
+        renderPlanHistoryTable();
+      });
+
+      // Copy Plan Text
+      document.getElementById('btn-copy-plan').addEventListener('click', () => {
+        const latestPlan = getLatestPlan();
+        const viewPlan = (state.isEditingPlan || !latestPlan) ? state.draft : latestPlan;
+        const W = viewPlan.baseWeight;
+        const C = Math.max(0, Number(viewPlan.targetCalories) || 0);
+        const cfg = state.settings[viewPlan.mode];
         const meals = Math.max(1, parseInt(state.settings.mealsPerDay, 10) || 3);
         const calLow = Math.max(0, Math.round(C - cfg.calErr));
         const calHigh = Math.round(C + cfg.calErr);
         const pro = calcMacroRange(W, C, cfg.proPct, 4, cfg.proMin, cfg.proMax, cfg.proErr);
         const fat = calcMacroRange(W, C, cfg.fatPct, 9, cfg.fatMin, cfg.fatMax, cfg.fatErr);
-        const modeLabel = state.mode === 'bulk' ? '增肌期' : '減脂期';
+        const modeLabel = viewPlan.mode === 'bulk' ? '增肌期' : '減脂期';
 
         const text = [
-          `【下週營養素計畫 - ${modeLabel}】`,
-          `基準體重：${W.toFixed(2)} kg${curr.avgWeight !== null ? '（近 7 日平均）' : '（手動）'}`,
+          `【下週營養素計畫 - ${modeLabel}（${viewPlan.startDate} 起）】`,
+          `鎖定基準體重：${W.toFixed(2)} kg（${viewPlan.weightSource === 'manual' ? '手動' : '近 7 日平均'}）`,
           `每日總熱量：${calLow} ～ ${calHigh} kcal（目標 ${C}）`,
           `每日蛋白質：${pro.low} ～ ${pro.high} g`,
           `每日脂肪：${fat.low} ～ ${fat.high} g`,
@@ -1564,6 +2300,18 @@
         state.showBF = e.target.checked;
         renderChart();
       });
+      document.getElementById('toggle-chart-plan-bg').addEventListener('change', (e) => {
+        state.showPlanBg = e.target.checked;
+        renderChart();
+      });
+      document.getElementById('toggle-chart-plan-markers').addEventListener('change', (e) => {
+        state.showPlanMarkers = e.target.checked;
+        renderChart();
+      });
+      document.getElementById('toggle-chart-plan-cal').addEventListener('change', (e) => {
+        state.showPlanCal = e.target.checked;
+        renderChart();
+      });
 
       // Input Mode Switch
       document.getElementById('input-mode-single').addEventListener('click', () => {
@@ -1595,6 +2343,14 @@
         state.records[dateStr] = { weight: Number(w.toFixed(1)), bodyFat: bf !== null ? Number(bf.toFixed(1)) : null };
         state.meta.isSample = false;
         saveAll();
+        // If user hasn't saved any plan yet, keep draft weight fresh with 7-day avg
+        if (state.isEditingPlan && !state.editingExistingDate) {
+          const curr = getRangeStats(-6, 0);
+          if (curr.avgWeight !== null) {
+            state.draft.baseWeight = Number(curr.avgWeight.toFixed(2));
+            state.draft.weightSource = '7day';
+          }
+        }
         renderAll();
         showToast(`已儲存 ${dateStr} 紀錄`);
       });
@@ -1642,6 +2398,13 @@
         if (changed > 0) {
           state.meta.isSample = false;
           saveAll();
+          if (state.isEditingPlan && !state.editingExistingDate) {
+            const curr = getRangeStats(-6, 0);
+            if (curr.avgWeight !== null) {
+              state.draft.baseWeight = Number(curr.avgWeight.toFixed(2));
+              state.draft.weightSource = '7day';
+            }
+          }
           renderAll();
           const s = document.getElementById('batch-start').value;
           const e = document.getElementById('batch-end').value;
@@ -1724,23 +2487,32 @@
         showToast('已全部恢復預設常數與餐數');
       });
 
-      // Backup & Data Management
+      // Backup & Data Management (Backward compatible with v1/v3 JSON)
       document.getElementById('btn-export-json').addEventListener('click', () => {
         const payload = {
           exportedAt: new Date().toISOString(),
           records: state.records,
+          plans: state.plans,
           settings: state.settings,
         };
         downloadFile(JSON.stringify(payload, null, 2), `體態與營養備份_${getTodayStr()}.json`, 'application/json');
-        showToast('已匯出 JSON 備份檔');
+        showToast('已匯出 JSON 備份檔（含計畫歷程）');
       });
 
       document.getElementById('btn-export-csv').addEventListener('click', () => {
         const dates = Object.keys(state.records).sort();
-        const rows = [['日期', '星期', '體重(kg)', '體脂(%)']];
+        const rows = [['日期', '星期', '體重(kg)', '體脂(%)', '生效階段', '計畫熱量(kcal)']];
         dates.forEach(d => {
           const r = state.records[d];
-          rows.push([d, getWeekdayLabel(d), r.weight, r.bodyFat !== null ? r.bodyFat : '']);
+          const eff = getEffectivePlanForDate(d);
+          rows.push([
+            d,
+            getWeekdayLabel(d),
+            r.weight,
+            r.bodyFat !== null ? r.bodyFat : '',
+            eff ? (eff.mode === 'bulk' ? '增肌期' : '減脂期') : '',
+            eff ? eff.targetCalories : '',
+          ]);
         });
         const csv = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
         downloadFile(csv, `體態紀錄_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
@@ -1755,6 +2527,9 @@
           try {
             const parsed = JSON.parse(ev.target.result);
             if (parsed.records) state.records = pruneOldRecords(parsed.records);
+            if (Array.isArray(parsed.plans)) {
+              state.plans = normalizePlans(parsed.plans);
+            }
             if (parsed.settings) {
               const meals = parseInt(parsed.settings.mealsPerDay, 10);
               state.settings = {
@@ -1765,8 +2540,15 @@
             }
             state.meta.isSample = false;
             saveAll();
+            if (state.plans.length > 0) {
+              state.isEditingPlan = false;
+              state.editingExistingDate = null;
+              syncDraftFromPlan(getLatestPlan());
+            } else {
+              enterNewPlanEditMode(false);
+            }
             renderAll();
-            showToast('已成功還原 JSON 備份（自動保留一年內資料）');
+            showToast('已成功還原 JSON 備份（自動保留一年內體態資料）');
           } catch (err) {
             showToast('匯入失敗：檔案格式不正確', true);
           }
@@ -1776,13 +2558,27 @@
       });
 
       document.getElementById('btn-load-sample').addEventListener('click', () => {
-        openConfirmModal('載入範例資料', '這將會覆蓋目前的體態紀錄並載入近 28 天範例資料，確定嗎？', () => {
+        openConfirmModal('載入範例資料', '這將會覆蓋目前的體態紀錄與計畫歷程，載入近 28 天範例資料，確定嗎？', () => {
           state.records = generateSampleData();
+          state.plans = generateSamplePlans();
           state.meta.isSample = true;
           state.meta.bannerDismissed = false;
+          state.isEditingPlan = false;
+          state.editingExistingDate = null;
           saveAll();
+          syncDraftFromPlan(getLatestPlan());
           renderAll();
           showToast('已載入範例資料');
+        });
+      });
+
+      document.getElementById('btn-clear-plans').addEventListener('click', () => {
+        openConfirmModal('清空計畫歷程', '確定要清空所有已儲存的營養計畫歷程嗎？此動作不會影響體重與體脂紀錄。', () => {
+          state.plans = [];
+          savePlans();
+          enterNewPlanEditMode(false);
+          renderAll();
+          showToast('已清空計畫歷程');
         });
       });
 
